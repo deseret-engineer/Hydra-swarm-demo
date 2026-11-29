@@ -1,0 +1,19 @@
+Text, figures and data in this repository
+Copyright (c) 2026 deseret-engineer
+
+The page text, the diagrams, finding-58.md, the files under data/ and the
+written explanations under examples/ are licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0).
+
+You may copy, share and adapt them for any purpose, including commercially,
+provided you give credit, link to the licence, and say whether you changed
+anything.
+
+Full text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Suggested credit:
+  "Hydra swarm demo", deseret-engineer, 2026,
+  https://github.com/deseret-engineer/Hydra-swarm-demo, CC BY 4.0.
+
+The code in this repository (assets/, examples/*.lean, examples/*.json) is
+under the MIT licence in the LICENSE file.
