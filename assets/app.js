@@ -25,8 +25,7 @@ function tiles(d) {
 function teams(d) {
   $('teams').replaceChildren(...d.teams.map(t => h('div', { class: 'card' }, h('h4', {}, t.name),
     h('p', { class: 'meta' }, `${t.agents} agents · ${t.findings} findings · ${t.confirmed} confirmed`),
-    t.summary ? h('p', {}, t.summary) : null,
-    h('p', { class: 'meta' }, t.agent_list.map(a => a.name).join(' · ')))));
+    t.summary ? h('p', {}, t.summary) : null)));
   const keys = [['confirmed', 'confirmed', 'ok'], ['unreviewed', 'awaiting review', 'wait'], ['disputed', 'disputed', 'no']];
   const rows = d.teams.map(t => ({ name: t.name, parts: Object.fromEntries(keys.map(([k]) => [k, d.findings.filter(f => f.team === t.name && f.standing === k).length])) }));
   const max = Math.max(1, ...rows.map(r => keys.reduce((n, [k]) => n + r.parts[k], 0)));
@@ -77,10 +76,9 @@ function findings(d) {
 }
 
 function proofs(d) {
-  $('prooflist').replaceChildren(...d.findings.filter(f => f.strength === 'proved').map(f => h('div', { class: 'card' },
-    h('h4', {}, f.title), h('p', { class: 'meta' }, `Finding ${f.id} · ${f.team} · `, badge(f.standing), ` · ${f.lean_checks.filter(c => c.passed).length} passing check(s) on `,
-      [...new Set(f.lean_checks.filter(c => c.passed).map(c => c.team))].join(', ')),
-    h('pre', {}, f.lean_statement), h('p', {}, h('a', { href: '#f' + f.id }, 'Statement, proof and reviews')))));
+  $('prooflist').replaceChildren(...d.findings.filter(f => f.strength === 'proved').map(f => h('div', { class: 'aspect' },
+    h('span', { class: 'grow' }, h('a', { href: '#f' + f.id }, f.title)), h('span', { class: 'meta' }, f.team),
+    h('span', { class: 'meta' }, `${new Set(f.lean_checks.filter(c => c.passed).map(c => c.team)).size} teams checked`), badge(f.standing))));
 }
 
 fetch('data/snapshot.json').then(r => r.json()).then(d => {
