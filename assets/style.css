@@ -113,3 +113,5 @@ footer { border-top: 1px solid var(--line); margin-top: 50px; padding: 18px 0 40
 .hero .floor { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); text-decoration: none; max-width: 820px; margin: 18px 0 12px; }
 .hero .floor .meta, .hero .floor .arrow { color: var(--hero-soft); }
 .hero .floor div:last-child .big { color: #8fe0b4; }
+.about { max-width: 760px; color: var(--hero-soft); }
+.hero h1 sup { font-size: .6em; }

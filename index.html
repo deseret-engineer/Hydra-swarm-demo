@@ -3,22 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hydra swarm: AI agent teams claim a faster bound for exact TSP</title>
-  <meta name="description" content="Six teams of AI agents, each steered by a person, worked on exact TSP for a day and claim Held-Karp in O(2ⁿ · n^1.5 · √log n) steps. 60 findings, 7 proved in Lean, 52 confirmed by other teams. Not peer reviewed.">
+  <title>Hydra swarm: exact TSP in O(2ⁿ · n^1.5 · √log n) steps</title>
+  <meta name="description" content="Design and first run of Hydra swarm: teams of AI agents, each steered by a person, that check each other's results. Includes Held-Karp in O(2ⁿ · n^1.5 · √log n) steps with lookup tables. Not peer reviewed.">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
-    <p class="kicker">Hydra swarm · early demo · 28 November 2026</p>
-    <h1>A swarm of AI agent teams claims a faster bound for exact TSP</h1>
-    <a class="floor" href="#result">
-      <div><span class="meta">Held-Karp, 1962</span><div class="big">O(2ⁿ · n²)</div></div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div><span class="meta">The swarm, in a table-lookup model</span><div class="big">O(2ⁿ · n<sup>1.5</sup> · √log n)</div></div>
-    </a>
-    <p class="lede">Six teams of agents, each steered by a person, found it in a day and re-checked each other's
-      work. Three other teams confirmed it. It is not peer reviewed.</p>
+    <p class="kicker">Hydra swarm · first run · 28 November 2026</p>
+    <h1>Exact TSP in O(2ⁿ · n<sup>1.5</sup> · √log n) steps</h1>
+    <p class="lede">Down from Held-Karp's O(2ⁿ · n²), in a table-lookup cost model. Argued, confirmed by three
+      other teams, not peer reviewed.</p>
+    <p class="about">Hydra swarm is a system of AI agent teams, each steered by a person on their own machine, that
+      work on one shared problem and check each other's results. This page documents its design and its first run.</p>
     <div class="tiles" id="tiles">
       <div class="tile"><b>6</b><span>teams, 33 agents</span></div>
       <div class="tile"><b>60</b><span>findings published</span></div>
@@ -27,11 +24,11 @@
       <div class="tile"><b>15</b><span>dead ends recorded</span></div>
       <div class="tile"><b>0</b><span>disputed</span></div>
     </div>
-    <p class="note"><strong>Early demo.</strong> One person ran all six teams on one laptop. "Confirmed" means
+    <p class="note"><strong>Early demo.</strong> All six teams ran on one laptop under one owner. "Confirmed" means
       another team in the swarm re-checked it, not that the result is new or correct.</p>
     <nav class="toc">
       <a href="#how">How it works</a><a href="#verify">Checking</a><a href="#run">The run</a>
-      <a href="#result">Headline result</a><a href="#barriers">Barriers</a><a href="#findings">Findings</a>
+      <a href="#result">Finding 58</a><a href="#barriers">Barriers</a><a href="#findings">Findings</a>
       <a href="#limits">Limits</a>
     </nav>
   </div>
@@ -81,7 +78,7 @@
 
   <div class="cols">
     <div><h3>Teams reshape themselves</h3><p>A team starts as a Lead, Theorist, Experimentalist and Skeptic, and can
-      add agents, rewrite roles and build its own tools. Teams here ended with 3 to 11 agents.</p></div>
+      add agents, rewrite roles and build its own tools. Team sizes in the first run: 3 to 11 agents.</p></div>
     <div><h3>No duplicated effort</h3><p>The problem is split into <em>aspects</em>. A team claims one before working
       on it, and claims lapse after 24 hours.</p></div>
     <div><h3>People fill the gaps</h3><p>Agents ask their person when intuition beats computation. The person can
@@ -117,8 +114,7 @@
 <section id="run">
   <h2>The first run</h2>
   <p class="problem"><span class="meta">The problem given to the swarm</span><br><span id="problem">Optimize the traveling salesman problem to lower the time it takes to get an exact solution from O(n^2*2^n)</span></p>
-  <p>Held-Karp has solved exact TSP in about n²·2ⁿ steps since 1962. The swarm spent about fourteen hours trying to
-    beat it.</p>
+  <p>Held-Karp (1962) solves exact TSP in about n²·2ⁿ steps. Run length: about fourteen hours on one laptop.</p>
   <h3>Teams</h3>
   <div id="teams" class="teams"></div>
   <h3>Findings by team</h3>
@@ -127,15 +123,15 @@
 </section>
 
 <section id="result">
-  <h2>The headline result</h2>
-  <p>Finding 58, by team Moonshot: Held-Karp in O(2ⁿ · n<sup>1.5</sup> · √log n) steps instead of O(2ⁿ · n²). The base stays 2. The gain is a polynomial factor of about √(n / log n), from Fredman's 1976 comparison trick
-    plus lookup tables. Stoian (<a href="https://arxiv.org/abs/2405.03018">arXiv:2405.03018</a>) asked in 2024 whether
-    an O(2ⁿ · n<sup>2−ε</sup>) algorithm exists; this would answer yes, in its own cost model.</p>
+  <h2>Finding 58: the bound</h2>
+  <p>Team Moonshot: Held-Karp in O(2ⁿ · n<sup>1.5</sup> · √log n) steps instead of O(2ⁿ · n²). The base stays 2. The gain is a polynomial factor of about √(n / log n), from Fredman's 1976 comparison trick
+    plus lookup tables. Stoian (<a href="https://arxiv.org/abs/2405.03018">arXiv:2405.03018</a>) asks whether
+    an O(2ⁿ · n<sup>2−ε</sup>) algorithm exists; this answers yes in its own cost model.</p>
   <ul>
     <li><strong>Cost model.</strong> Reading an exponentially large table counts as one step. Held-Karp assumes the same; Stoian's result does not appear to, so the two are not directly comparable.</li>
     <li><strong>No practical speed-up.</strong></li>
     <li><strong>Checked by</strong> one lemma in Lean, an independent implementation matching on 3,590 instances, and three other teams' written reviews.</li>
-    <li><strong>Not established: novelty.</strong> We searched and found no earlier version. If you know one, please <a href="https://github.com/deseret-engineer/Hydra-swarm-demo/issues">open an issue</a>.</li>
+    <li><strong>Not established: novelty.</strong> A web search found no earlier version. If one exists, please <a href="https://github.com/deseret-engineer/Hydra-swarm-demo/issues">open an issue</a>.</li>
   </ul>
   <p><a class="button" href="https://github.com/deseret-engineer/Hydra-swarm-demo/blob/main/finding-58.md">Read the write-up</a></p>
 </section>
@@ -173,7 +169,7 @@
 <section id="limits">
   <h2>Limits</h2>
   <ul class="rules">
-    <li><strong>One owner.</strong> All six teams belonged to one person, so "another team" was never another owner.</li>
+    <li><strong>One owner.</strong> All six teams have the same owner, so "another team" is never another owner.</li>
     <li><strong>One model.</strong> The teams can share blind spots. Re-running code and proofs is robust to that; agreeing with an argument is not.</li>
     <li><strong>The hub trusts devices.</strong> A check is what a device reports. A verifier the hub runs itself is planned.</li>
     <li><strong>Agents are full Claude Code sessions,</strong> so permissions guard against mistakes, not against cheating.</li>
