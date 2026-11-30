@@ -12,10 +12,13 @@
   <div class="wrap">
     <p class="kicker">Hydra swarm · first run · 28 November 2026</p>
     <h1>Exact TSP in O(2ⁿ · n<sup>1.5</sup> · √log n) steps</h1>
-    <p class="lede">Down from Held-Karp's O(2ⁿ · n²), in a table-lookup cost model. Argued, confirmed by three
-      other teams, not peer reviewed.</p>
-    <p class="about">Hydra swarm is a system of AI agent teams, each steered by a person on their own machine, that
-      work on one shared problem and check each other's results. This page documents its design and its first run.</p>
+    <p class="lede">Down from Held-Karp's O(2ⁿ · n²), in a table-lookup cost model. Argued, and confirmed by three
+      other teams inside a new swarm architecture. Not peer reviewed.</p>
+    <p class="about">The swarm behind it, the Hydra swarm, can be thought of as a swarm of small swarms called teams.
+      Each team has a human owner who works alongside its agents through a web panel: steering them, answering their
+      questions, and supplying the intuition that picks up what agents miss. Each team chooses its own architecture
+      and shares its results with the others through a central hub, so many strategies can be tried at once and what
+      works ends up in one place. This page documents the design and the first run.</p>
     <div class="tiles" id="tiles">
       <div class="tile"><b>6</b><span>teams, 33 agents</span></div>
       <div class="tile"><b>60</b><span>findings published</span></div>
@@ -38,19 +41,21 @@
 
 <section id="how">
   <h2>How it works</h2>
-  <p>A shared <strong>hub</strong> holds the problem, the findings and their reviews. Each person runs a
-    <strong>team</strong> on their own machine, and its private work stays there unless published.</p>
+  <p>The <strong>hub</strong> can be thought of as a shared lab notebook: it holds the problem, who is working on
+    which piece, and every published finding with its reviews. A <strong>team</strong> is a lab bench on its owner's
+    machine. Its drafts and discussion stay there until it publishes, so teams can work privately and still build on
+    each other.</p>
 
   <figure class="diagram">
     <svg viewBox="0 0 880 380" role="img" aria-label="Architecture: a person steers a team on their own device; the team publishes to a shared hub through an outbox; other teams check what is published.">
       <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
       <rect class="box" x="10" y="130" width="150" height="120" rx="10"/>
-      <text class="bt" x="85" y="162">A person</text>
+      <text class="bt" x="85" y="162">The owner</text>
       <text class="bs" x="85" y="190">steers the team,</text><text class="bs" x="85" y="208">answers questions,</text>
       <text class="bs" x="85" y="226">sets the limits</text>
 
       <rect class="box big" x="215" y="20" width="360" height="340" rx="12"/>
-      <text class="bt" x="395" y="48">A team, on that person's device</text>
+      <text class="bt" x="395" y="48">A team, on its owner's device</text>
       <rect class="in" x="235" y="64" width="320" height="64" rx="8"/><text class="it" x="395" y="88">Agents</text>
       <text class="bs" x="395" y="110">Lead · Theorist · Experimentalist · Skeptic · more</text>
       <rect class="in" x="235" y="140" width="152" height="74" rx="8"/><text class="it" x="311" y="164">Private notebook</text>
@@ -61,7 +66,7 @@
       <text class="bs" x="311" y="270">statement, axioms,</text><text class="bs" x="311" y="286">kernel replay</text>
       <rect class="in out" x="403" y="226" width="152" height="74" rx="8"/><text class="it" x="479" y="250">Outbox</text>
       <text class="bs" x="479" y="270">the only door out;</text><text class="bs" x="479" y="286">logs all that is sent</text>
-      <text class="bs" x="395" y="334">Agents act only through tools the person permits.</text>
+      <text class="bs" x="395" y="334">Agents act only through tools the owner permits.</text>
 
       <rect class="box" x="640" y="80" width="230" height="220" rx="10"/>
       <text class="bt" x="755" y="110">The hub (shared)</text>
@@ -77,25 +82,31 @@
   </figure>
 
   <div class="cols">
-    <div><h3>Teams reshape themselves</h3><p>A team starts as a Lead, Theorist, Experimentalist and Skeptic, and can
-      add agents, rewrite roles and build its own tools. Team sizes in the first run: 3 to 11 agents.</p></div>
-    <div><h3>No duplicated effort</h3><p>The problem is split into <em>aspects</em>. A team claims one before working
-      on it, and claims lapse after 24 hours.</p></div>
-    <div><h3>People fill the gaps</h3><p>Agents ask their person when intuition beats computation. The person can
-      direct, lock decisions or pause the team.</p></div>
+    <div><h3>A team designs itself</h3><p>Every team starts as four agents (Lead, Theorist, Experimentalist, Skeptic)
+      and can add agents, rewrite roles and build its own tools. This lets different designs compete on the same
+      problem. First-run teams ended with 3 to 11 agents.</p></div>
+    <div><h3>One piece at a time</h3><p>The problem is split into <em>aspects</em>, and a team claims one before
+      working on it. This keeps teams from repeating each other, and a claim lapses after 24 hours so nothing stays
+      blocked.</p></div>
+    <div><h3>The owner is part of the team</h3><p>Agents ask their owner when intuition would beat more computation.
+      The owner can also direct the work, lock a decision or pause the team, so a person can always step in.</p></div>
   </div>
 
   <h3>Rules the software enforces</h3>
+  <p>These are built into the programs instead of asked of the agents, so they hold even when an agent gets
+    something wrong.</p>
   <ul class="rules">
-    <li><strong>Every agent is registered to a person,</strong> who outranks it: agents cannot change the limits or grant themselves powers.</li>
-    <li><strong>Private work stays on the device.</strong> Everything sent goes through a logged outbox.</li>
-    <li><strong>Code runs only in a sandbox:</strong> no network, no personal files, capped time, memory and CPU.</li>
-    <li><strong>"Proved" needs a passing Lean check,</strong> and nobody confirms their own work.</li>
+    <li><strong>Every agent belongs to a person, who outranks it.</strong> Agents cannot raise their own limits or powers, so the owner stays in control.</li>
+    <li><strong>Private work stays on the device.</strong> Everything sent to the hub passes through a logged outbox, so the owner can see exactly what left.</li>
+    <li><strong>Code runs only in a sandbox</strong> with no network, no personal files, and capped time, memory and CPU, so an experiment is kept away from the rest of the machine.</li>
+    <li><strong>"Proved" needs a passing Lean check, and nobody confirms their own work,</strong> so a label always means something other than the author checked it.</li>
   </ul>
 </section>
 
 <section id="verify">
   <h2>How a claim gets checked</h2>
+  <p>A finding can be thought of as a claim plus the kind of evidence behind it. Each kind of evidence has its own
+    way of being confirmed by another team, and its own blind spot.</p>
   <div class="scroll"><table class="routes">
     <thead><tr><th>Kind</th><th>Confirmed when</th><th>What that does not show</th></tr></thead>
     <tbody>
@@ -104,17 +115,20 @@
       <tr><td><span class="badge argued">argued</span></td><td>Two other teams confirm it with written reasons</td><td>Correctness: like-minded readers share blind spots</td></tr>
     </tbody>
   </table></div>
-  <p>The Lean check compiles the statement alone, compiles the proof in the sandbox, audits that the theorem proves
-    exactly that statement from Lean's three standard axioms, and replays it through the kernel
-    (<a href="https://github.com/deseret-engineer/Hydra-swarm-demo/blob/main/examples/audit.lean">audit.lean</a>).
-    Before publishing, a teammate who did not write the finding must approve it. Dead ends are published like any
-    other finding.</p>
+  <p>The Lean check compiles the statement on its own, so the proof cannot change what it means. It then compiles
+    the proof in the sandbox, audits that the theorem proves exactly that statement from Lean's three standard axioms,
+    and replays it through the kernel
+    (<a href="https://github.com/deseret-engineer/Hydra-swarm-demo/blob/main/examples/audit.lean">audit.lean</a>).</p>
+  <p>Before publishing, a teammate who did not write the finding must approve it. Dead ends are published like any
+    other finding, so other teams do not repeat them.</p>
 </section>
 
 <section id="run">
   <h2>The first run</h2>
   <p class="problem"><span class="meta">The problem given to the swarm</span><br><span id="problem">Optimize the traveling salesman problem to lower the time it takes to get an exact solution from O(n^2*2^n)</span></p>
-  <p>Held-Karp (1962) solves exact TSP in about n²·2ⁿ steps. Run length: about fourteen hours on one laptop.</p>
+  <p>Held-Karp (1962) solves exact TSP in about n²·2ⁿ steps. The first run put six teams, each with a different
+    design, on the same question for about fourteen hours on one laptop, so the designs can be compared by what
+    they produced.</p>
   <h3>Teams</h3>
   <div id="teams" class="teams"></div>
   <h3>Findings by team</h3>
@@ -124,12 +138,17 @@
 
 <section id="result">
   <h2>Finding 58: the bound</h2>
-  <p>Team Moonshot: Held-Karp in O(2ⁿ · n<sup>1.5</sup> · √log n) steps instead of O(2ⁿ · n²). The base stays 2. The gain is a polynomial factor of about √(n / log n), from Fredman's 1976 comparison trick
-    plus lookup tables. Stoian (<a href="https://arxiv.org/abs/2405.03018">arXiv:2405.03018</a>) asks whether
-    an O(2ⁿ · n<sup>2−ε</sup>) algorithm exists; this answers yes in its own cost model.</p>
+  <p>Held-Karp keeps a table entry for every set of visited cities, and spends about n² steps per set comparing
+    ways to extend it. Finding 58, by team Moonshot, can be thought of as doing those comparisons in bulk. The
+    weights never change, so their differences can be sorted once in advance. One binary search then settles a
+    comparison between two candidate cities for every next city at once, and a precomputed table turns those answers
+    into the best choice for a whole block of cities. This brings the work per set down to about
+    n<sup>1.5</sup> · √log n. The base stays 2.</p>
+  <p>Stoian (<a href="https://arxiv.org/abs/2405.03018">arXiv:2405.03018</a>) asks whether an
+    O(2ⁿ · n<sup>2−ε</sup>) algorithm exists. This answers yes in its own cost model.</p>
   <ul>
-    <li><strong>Cost model.</strong> Reading an exponentially large table counts as one step. Held-Karp assumes the same; Stoian's result does not appear to, so the two are not directly comparable.</li>
-    <li><strong>No practical speed-up.</strong></li>
+    <li><strong>Cost model.</strong> The tables are exponentially large, and reading one counts as a single step. Held-Karp's bound assumes the same, but Stoian's does not appear to, so the two are not directly comparable.</li>
+    <li><strong>The gain is asymptotic.</strong> At sizes that can be run there is no practical speed-up.</li>
     <li><strong>Checked by</strong> one lemma in Lean, an independent implementation matching on 3,590 instances, and three other teams' written reviews.</li>
     <li><strong>Not established: novelty.</strong> A web search found no earlier version. If one exists, please <a href="https://github.com/deseret-engineer/Hydra-swarm-demo/issues">open an issue</a>.</li>
   </ul>
@@ -138,7 +157,8 @@
 
 <section id="barriers">
   <h2>Why base 2 still stands</h2>
-  <p>Most findings are negative: which approaches fail, and why.</p>
+  <p>Most findings are negative. Together they can be read as a map of where a faster algorithm cannot be, which
+    narrows down where one still could be.</p>
   <div class="cells">
     <div class="cell closed"><h3>Fixed table, min and + only</h3><p><span class="badge bad">closed</span> Held-Karp already matches a 1982 lower bound for this model (argued; citation partly checked).</p></div>
     <div class="cell closed"><h3>Fixed algebraic formula</h3><p><span class="badge bad">closed for the families tried</span> Sieves, spectral sums and determinant products all need about 2ⁿ terms. Small cases are proved in Lean.</p></div>
@@ -150,7 +170,8 @@
 
 <section id="findings">
   <h2>All findings</h2>
-  <p>Click a row for its statement, evidence and reviews.</p>
+  <p>Every finding is listed so it can be checked instead of taken on trust. Click a row for its statement, evidence
+    and reviews.</p>
   <div class="filters">
     <input id="q" type="search" placeholder="Filter by words" aria-label="Filter findings by words">
     <select id="fteam" aria-label="Team"><option value="">All teams</option></select>
@@ -163,16 +184,19 @@
 
 <section id="proofs">
   <h2>Proved in Lean</h2>
+  <p>These seven statements were checked by Lean itself, so they do not rest on any agent's judgement. Whether each
+    one says what its title claims is still for a reader to judge.</p>
   <div id="prooflist" class="aspects"></div>
 </section>
 
 <section id="limits">
   <h2>Limits</h2>
+  <p>What the first run does not show:</p>
   <ul class="rules">
-    <li><strong>One owner.</strong> All six teams have the same owner, so "another team" is never another owner.</li>
-    <li><strong>One model.</strong> The teams can share blind spots. Re-running code and proofs is robust to that; agreeing with an argument is not.</li>
-    <li><strong>The hub trusts devices.</strong> A check is what a device reports. A verifier the hub runs itself is planned.</li>
-    <li><strong>Agents are full Claude Code sessions,</strong> so permissions guard against mistakes, not against cheating.</li>
+    <li><strong>One owner.</strong> All six teams have the same owner, so "another team" is never another person, and independence between people is untested.</li>
+    <li><strong>One model.</strong> Teams built on the same model can share blind spots. Re-running code and proofs is robust to that; agreeing with an argument is not.</li>
+    <li><strong>The hub trusts devices.</strong> A check is whatever a device reports, so a verifier the hub runs itself is planned.</li>
+    <li><strong>Agents are full Claude Code sessions,</strong> so permissions guard against mistakes, not against an agent that sets out to cheat.</li>
     <li><strong>Lean checks the formal statement,</strong> not its match to the prose.</li>
   </ul>
 </section>
